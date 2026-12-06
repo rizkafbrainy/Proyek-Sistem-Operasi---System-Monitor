@@ -20,7 +20,7 @@ Administrator sistem sering baru menyadari server kehabisan sumber daya setelah 
 
 ## Prasyarat
 
-- Linux (diuji pada [nama distro dan versi, misalnya Ubuntu] di mesin virtual)
+- Linux (Ubuntu)
 - Bash
 - Perintah bawaan Linux: `vmstat`, `free`, `df`, `awk` (umumnya sudah terpasang)
 
