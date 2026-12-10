@@ -1,27 +1,47 @@
-# Hasil pengujian awal
-Dijalankan 10 Desember 2026 di lingkungan Linux bantuan AI, bukan VM kelompok.
-## Uji otomatis (data tiruan)
-```
-PASS 1: data normal dan timestamp
-PASS 2: izin log 640
-PASS: peringatan CPU tinggi
-PASS: peringatan Memori tinggi
-PASS: peringatan Disk hampir penuh
-PASS 6: penghentian SIGTERM
-PASS 7: validasi interval
-PASS 8: penolakan symlink
-```
-## Uji nyata
-```
-System Monitor berjalan (jeda 5s). Ctrl+C untuk berhenti.
-2026-12-10 11:25:18 cpu=0% mem=19% disk=1%
-2026-12-10 11:25:24 cpu=0% mem=19% disk=1%
-Pemantauan dihentikan. Log: sysmon_2026-12-10.log
-```
-## Verifikasi VM kelompok (belum dilakukan)
-| Skenario | Hasil aktual |
-|---|---|
-| Monitoring normal dan log | Isi setelah uji |
-| Ambang rendah dan peringatan | Isi setelah uji |
-| Ctrl+C dan izin log | Isi setelah uji |
-| Uji otomatis | Isi setelah uji |
+
+# Hasil Pengujian System Monitor
+
+## Lingkungan Pengujian
+
+- Kelompok: 6
+- Kelas: RKS 1B
+- Sistem operasi: Ubuntu
+- Virtualisasi: VMware Workstation
+- Tanggal: 10 Desember 2026
+
+## Pengujian Manual
+
+| Skenario | Hasil Aktual | Status |
+|---|---|---|
+| Monitoring CPU | 3–44% pada kondisi normal | PASS |
+| Monitoring RAM | 26% | PASS |
+| Monitoring disk | 57% | PASS |
+| Peringatan CPU, RAM, disk | Muncul pada ambang 1% | PASS |
+| Penyimpanan log | Data dan timestamp tersimpan | PASS |
+| Izin akses log | 640 | PASS |
+| Penghentian Ctrl+C | Program berhenti | PASS |
+
+## Pengujian Otomatis
+
+| No. | Skenario | Status |
+|---|---|---|
+| 1 | Data normal dan timestamp | PASS |
+| 2 | Izin log 640 | PASS |
+| 3 | Peringatan CPU tinggi | PASS |
+| 4 | Peringatan memori tinggi | PASS |
+| 5 | Peringatan disk hampir penuh | PASS |
+| 6 | Penghentian SIGTERM | PASS |
+| 7 | Validasi interval | PASS |
+| 8 | Penolakan symlink | PASS |
+
+## Kendala dan Solusi
+
+Pengujian otomatis sempat gagal karena skrip belum memiliki izin eksekusi. Kendala diatasi menggunakan:
+
+chmod +x src/sysmon.sh tests/run_all.sh
+
+## Kesimpulan
+
+Seluruh fitur utama berhasil dijalankan pada VM kelompok. Delapan dari delapan pemeriksaan otomatis dinyatakan lulus pada pukul 20.17 WIB.
+
+Pengujian otomatis menggunakan data tiruan, sedangkan pengujian manual menggunakan data sumber daya asli dari VM Ubuntu.
