@@ -1,121 +1,260 @@
-# System Monitor Sederhana
 
-Proyek Kelompok 6 - Sistem Monitor · Mata Kuliah Sistem Operasi (TIK103)
-D4 Rekayasa Keamanan Siber, Politeknik Negeri Jakarta · Kelas RKS 1B
+# System Monitor
 
-Skrip Bash yang memantau penggunaan **CPU, memori (RAM), dan disk** pada Linux secara berkala, mencatat hasilnya ke berkas log berstempel waktu, dan memberi **peringatan** ketika penggunaan melewati ambang batas.
+![Shell](https://img.shields.io/badge/Shell-Bash-4EAA25?style=flat-square&logo=gnubash&logoColor=white)
+![Platform](https://img.shields.io/badge/Platform-Linux%20(Ubuntu)-E95420?style=flat-square&logo=ubuntu&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-8%2F8%20Passed-brightgreen?style=flat-square)
+![Course](https://img.shields.io/badge/TIK103-Sistem%20Operasi-blue?style=flat-square)
+![Group](https://img.shields.io/badge/Kelompok-06-purple?style=flat-square)
 
-## Latar Belakang
+**Linux Resource Monitoring & Early Warning System**
 
-Administrator sistem sering baru menyadari server kehabisan sumber daya setelah server bermasalah. Skrip ini menjadi "dashboard" sederhana: tiap beberapa detik ia mengecek kondisi sistem, menyimpan riwayatnya, dan memberi tanda jika ada yang hampir habis.
+Proyek Kelompok 6 — RKS 1B  
+D4 Rekayasa Keamanan Siber  
+Politeknik Negeri Jakarta
 
-## Fitur
+---
 
-- Membaca penggunaan CPU, memori, dan disk secara berkala
-- Menampilkan hasil di terminal sekaligus menyimpannya ke berkas log
-- Setiap baris log memiliki stempel waktu
-- Peringatan otomatis jika CPU, memori, atau disk melewati ambang batas
-- Ambang batas dan interval dapat diubah tanpa mengedit skrip
-- Izin berkas log diatur otomatis (`640`)
+## 📖 Tentang Proyek
 
-## Prasyarat
+System Monitor merupakan program berbasis Bash yang dirancang untuk memantau penggunaan sumber daya sistem operasi Linux, meliputi CPU, memori (RAM), dan disk secara berkala.
 
-- Linux (Ubuntu)
+Program mencatat hasil pemantauan ke dalam berkas log berstempel waktu serta memberikan peringatan otomatis apabila penggunaan sumber daya melebihi ambang batas yang telah ditentukan.
+
+## 🎯 Latar Belakang
+
+Administrator sistem sering kali baru mengetahui adanya penggunaan sumber daya yang berlebihan setelah komputer atau server mengalami gangguan.
+
+System Monitor dikembangkan sebagai solusi sederhana untuk membantu pengguna memantau kondisi sistem, menyimpan riwayat penggunaan sumber daya, dan mendeteksi potensi gangguan lebih awal.
+
+## 🚀 Fitur Utama
+
+| Fitur | Deskripsi |
+|---|---|
+| CPU Monitoring | Memantau persentase penggunaan CPU |
+| Memory Monitoring | Memantau penggunaan RAM |
+| Disk Monitoring | Memantau penggunaan disk partisi root |
+| Automatic Logging | Menyimpan hasil pemantauan secara otomatis |
+| Timestamp | Mencatat tanggal dan waktu pemantauan |
+| Threshold Warning | Memberikan peringatan ketika ambang batas terlampaui |
+| Configurable Monitoring | Mengatur interval dan ambang batas |
+| File Access Security | Mengatur izin berkas log menjadi 640 |
+| Input Validation | Memvalidasi nilai konfigurasi |
+| Symlink Protection | Menolak berkas log berupa symbolic link |
+| Signal Handling | Menangani penghentian melalui SIGINT dan SIGTERM |
+| Automated Testing | Menyediakan delapan pemeriksaan otomatis |
+
+## ⚙️ Prasyarat
+
+- Linux (Ubuntu atau distribusi Linux yang kompatibel)
 - Bash
-- Perintah bawaan Linux: `vmstat`, `free`, `df`, `awk` (umumnya sudah terpasang)
+- Git
+- Utilitas `vmstat`, `free`, `df`, dan `awk`
+- VMware Workstation atau mesin virtual lainnya jika diperlukan
 
-> Skrip ini tidak berjalan di Windows (CMD/PowerShell). Gunakan mesin virtual Linux atau WSL.
+> Program tidak berjalan langsung melalui CMD atau PowerShell Windows. Gunakan Linux, mesin virtual Linux, atau WSL.
 
-## Instalasi
+## 📥 Instalasi
+
+Clone repository:
 
 ```bash
 git clone https://github.com/rizkafbrainy/Proyek-Sistem-Operasi---System-Monitor.git
+```
+
+Masuk ke direktori proyek:
+
+```bash
 cd Proyek-Sistem-Operasi---System-Monitor
-chmod +x src/sysmon.sh
 ```
 
-## Cara Menjalankan
-
-Jalankan dari folder tempat Anda ingin file log dibuat:
+Pastikan skrip memiliki izin eksekusi:
 
 ```bash
-./src/sysmon.sh
+chmod +x src/sysmon.sh tests/run_all.sh
 ```
 
-Tekan **Ctrl+C** untuk menghentikan. Untuk menjalankan di latar belakang:
+## 💻 Cara Menjalankan
+
+Jalankan System Monitor:
 
 ```bash
-./src/sysmon.sh > /dev/null &
+bash src/sysmon.sh
 ```
 
-Lihat log:
+Tekan `Ctrl+C` untuk menghentikan pemantauan.
+
+Untuk menjalankan program di latar belakang:
+
+```bash
+bash src/sysmon.sh > /dev/null &
+```
+
+Untuk menghentikannya dari terminal yang sama:
+
+```bash
+kill %1
+```
+
+Untuk melihat isi berkas log:
 
 ```bash
 cat sysmon_*.log
 ```
 
-## Pengaturan
-
-Pengaturan dapat diubah dengan menuliskannya di depan perintah:
+Untuk memeriksa izin berkas log:
 
 ```bash
-CPU_LIMIT=60 INTERVAL=2 ./src/sysmon.sh
+ls -l sysmon_*.log
 ```
 
-| Variabel | Fungsi | Nilai bawaan |
-|---|---|---|
-| `INTERVAL` | Jeda antar pembacaan (detik) | 5 |
-| `CPU_LIMIT` | Batas peringatan CPU (%) | 80 |
-| `MEM_LIMIT` | Batas peringatan memori (%) | 80 |
-| `DISK_LIMIT` | Batas peringatan disk (%) | 90 |
+## 🔧 Konfigurasi
 
-## Contoh Keluaran
+| Variabel | Fungsi | Nilai Bawaan |
+|---|---|---:|
+| `INTERVAL` | Jeda setelah pembacaan | 5 detik |
+| `CPU_LIMIT` | Ambang batas CPU | 80% |
+| `MEM_LIMIT` | Ambang batas RAM | 80% |
+| `DISK_LIMIT` | Ambang batas disk | 90% |
 
-```
-System Monitor berjalan (interval 5s). Tekan Ctrl+C untuk berhenti.
-2026-11-20 14:30:05 cpu=12% mem=45% disk=40%
-2026-11-20 14:30:11 cpu=91% mem=46% disk=40%
-2026-11-20 14:30:11 PERINGATAN: CPU tinggi (91%, batas 80%)
-```
+Contoh mengubah konfigurasi:
 
-Nama log mengikuti tanggal saat skrip dimulai, misalnya `sysmon_2026-11-20.log`.
-
-## Struktur Repositori
-
-```
-.
-├── README.md
-├── CHANGELOG.md
-├── src/
-│   └── sysmon.sh     (skrip pemantau)
-├── tests/
-│   └── hasil-pengujian.md
-└── docs/             (proposal dan diagram)
+```bash
+CPU_LIMIT=60 INTERVAL=2 bash src/sysmon.sh
 ```
 
-## Konsep Sistem Operasi yang Diterapkan
+Interval menerima bilangan bulat 1–3600 detik. Ambang batas menerima bilangan bulat 1–100 persen.
 
-| Konsep | Penerapan |
+Peringatan muncul apabila nilai penggunaan sumber daya lebih besar dari ambang batas.
+
+Pengambilan data CPU membutuhkan sekitar satu detik tambahan sehingga siklus pemantauan normal berlangsung sekitar enam detik.
+
+## 📊 Contoh Keluaran
+
+Berikut adalah contoh hasil pengujian pada mesin virtual Ubuntu tanggal 10 Desember 2026:
+
+```text
+2026-12-10 19:50:19 cpu=44% mem=26% disk=57%
+2026-12-10 19:50:25 cpu=6% mem=26% disk=57%
+2026-12-10 19:50:32 cpu=3% mem=26% disk=57%
+```
+
+Nama berkas log mengikuti tanggal saat program dimulai.
+
+```text
+sysmon_2026-12-10.log
+```
+
+## ⚠️ Demonstrasi Peringatan
+
+Untuk menguji fitur peringatan tanpa membebani sistem, ambang batas dapat diturunkan sementara menjadi 1%.
+
+```bash
+CPU_LIMIT=1 MEM_LIMIT=1 DISK_LIMIT=1 INTERVAL=2 bash src/sysmon.sh
+```
+
+Contoh hasil pengujian:
+
+```text
+2026-12-10 19:57:00 cpu=9% mem=26% disk=57%
+2026-12-10 19:57:00 PERINGATAN: CPU tinggi (9%, batas 1%)
+2026-12-10 19:57:00 PERINGATAN: Memori tinggi (26%, batas 1%)
+2026-12-10 19:57:00 PERINGATAN: Disk hampir penuh (57%, batas 1%)
+```
+
+## 🔒 Keamanan Sistem
+
+System Monitor menerapkan pengaturan izin berkas log menggunakan `umask 027` dan `chmod 640`.
+
+| Pengguna | Hak Akses |
 |---|---|
-| Manajemen proses dan CPU | Pembacaan penggunaan CPU lewat `vmstat` |
-| Manajemen memori | Pembacaan penggunaan RAM lewat `free` |
-| Sistem berkas | Pembacaan disk lewat `df`, penulisan log dengan `tee -a` dan `>>` |
-| Izin akses dan keamanan | Izin berkas log diatur dengan `chmod 640` |
-| Proses background | Skrip berjalan terus-menerus dan dapat dijalankan dengan `&` |
-| System call | Data dibaca dari kernel melalui perintah sistem |
+| Owner | Read & Write |
+| Group | Read |
+| Others | Tidak memiliki akses |
 
-## Pengujian
+Program juga melakukan validasi konfigurasi dan pemeriksaan symbolic link sebelum menggunakan berkas log.
 
-Skenario dan hasil pengujian ada di [tests/hasil-pengujian.md](tests/hasil-pengujian.md).
+Pemeriksaan tersebut membantu mengurangi risiko penulisan ke berkas yang tidak semestinya, tetapi bukan jaminan keamanan terhadap seluruh kemungkinan serangan.
 
-## Keterbatasan
+## 🧪 Pengujian
 
-- Hanya memantau satu mesin (lokal) dan partisi utama (`/`)
-- Nama log ditentukan saat skrip dimulai, jadi tidak berganti otomatis jika melewati tengah malam
-- Belum ada penguncian berkas (`flock`) jika beberapa proses menulis ke log yang sama
-- Belum ada grafik, notifikasi email, atau antarmuka web
+Jalankan pengujian otomatis:
 
-## Anggota Kelompok
+```bash
+bash tests/run_all.sh
+```
+
+### Hasil Pengujian
+
+**Lingkungan:** Ubuntu — VMware Workstation  
+**Tanggal:** 10 Desember 2026
+
+| No. | Skenario Pengujian | Status |
+|---|---|---|
+| 1 | Data normal dan timestamp | ✅ PASS |
+| 2 | Izin log 640 | ✅ PASS |
+| 3 | Peringatan CPU tinggi | ✅ PASS |
+| 4 | Peringatan memori tinggi | ✅ PASS |
+| 5 | Peringatan disk hampir penuh | ✅ PASS |
+| 6 | Penghentian SIGTERM | ✅ PASS |
+| 7 | Validasi interval | ✅ PASS |
+| 8 | Penolakan symlink | ✅ PASS |
+
+**Hasil akhir: 8 dari 8 pemeriksaan otomatis berhasil (100%).**
+
+Pengujian otomatis menggunakan data tiruan untuk memeriksa logika program. Pengujian manual dengan data sumber daya asli juga telah dilakukan pada mesin virtual Ubuntu.
+
+Dokumentasi pengujian: [Hasil Pengujian](tests/hasil-pengujian.md).
+
+## 📂 Struktur Repository
+
+```text
+Proyek-Sistem-Operasi---System-Monitor/
+├── docs/
+│   ├── PROPOSAL.md
+│   └── DOKUMENTASI-TEKNIS.md
+├── src/
+│   └── sysmon.sh
+├── tests/
+│   ├── hasil-pengujian.md
+│   └── run_all.sh
+├── .gitignore
+├── CHANGELOG.md
+└── README.md
+```
+
+## 🧠 Konsep Sistem Operasi
+
+| Konsep | Implementasi |
+|---|---|
+| Manajemen proses dan CPU | Menggunakan `vmstat` |
+| Manajemen memori | Menggunakan `free` |
+| Sistem berkas | Menggunakan `df` dan `tee -a` |
+| Keamanan sistem operasi | Menggunakan `chmod`, `umask`, dan pemeriksaan symlink |
+| Proses background | Menjalankan proses menggunakan `&` |
+| Penanganan sinyal | Menggunakan `trap` untuk SIGINT dan SIGTERM |
+| System call | Mengakses informasi kernel melalui utilitas sistem |
+
+## 📚 Dokumentasi
+
+- [Proposal dan Desain Proyek](docs/PROPOSAL.md)
+- [Dokumentasi Teknis](docs/DOKUMENTASI-TEKNIS.md)
+- [Hasil Pengujian](tests/hasil-pengujian.md)
+- [Riwayat Perubahan](CHANGELOG.md)
+- [Source Code](src/sysmon.sh)
+
+## 📌 Keterbatasan
+
+- Hanya memantau satu mesin lokal.
+- Pemantauan disk terbatas pada partisi root (`/`).
+- Belum memiliki antarmuka grafis atau web.
+- Belum memiliki rotasi log otomatis.
+- Belum menerapkan penguncian berkas menggunakan `flock`.
+- Disarankan menjalankan satu instance program per direktori.
+
+## 👥 Anggota Kelompok
+
+**Kelompok 6 — RKS 1B**
 
 | Nama | NIM | Peran |
 |---|---|---|
@@ -124,8 +263,19 @@ Skenario dan hasil pengujian ada di [tests/hasil-pengujian.md](tests/hasil-pengu
 | [Nama] | [NIM] | Penguji (QA) |
 | Rizka Fadillah Brainy | 2607441046 | Dokumentator |
 
-## Referensi
+## 📑 Referensi
 
-- Silberschatz, Galvin & Gagne (2021). *Operating System Concepts*. Wiley.
-- Stallings (2018). *Operating Systems: Internals and Design Principles*. Pearson.
-- Kerangka awal skrip dari materi ajar Pertemuan 12 (dikembangkan dan dimodifikasi oleh kelompok).
+- Silberschatz, Galvin & Gagne. *Operating System Concepts*. Wiley.
+- Stallings. *Operating Systems: Internals and Design Principles*. Pearson.
+- Materi Ajar Pertemuan 12 — Proyek Sistem Operasi (TIK103).
+- Dokumentasi manual Linux: `man vmstat`, `man free`, `man df`, dan `man bash`.
+
+Penyusunan draf dan implementasi program dibantu oleh AI. Anggota kelompok bertanggung jawab dalam pengujian, pemahaman program, dan dokumentasi kontribusi aktual.
+
+---
+
+**System Monitor — Kelompok 6**
+
+D4 Rekayasa Keamanan Siber  
+Politeknik Negeri Jakarta © 2026
+
