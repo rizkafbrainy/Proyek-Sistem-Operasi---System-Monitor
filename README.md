@@ -258,9 +258,9 @@ Proyek-Sistem-Operasi---System-Monitor/
 
 | Nama | NIM | Peran |
 |---|---|---|
-| [Nama] | [NIM] | Ketua |
+| Naveed Putra Abitama | 2607441026 | Ketua |
 | Benedictus Marvel Abeta | 2607441019 | Pengembang inti |
-| [Nama] | [NIM] | Penguji (QA) |
+| Muhammad Adnan Malik | 2607441023 | Penguji (QA) |
 | Rizka Fadillah Brainy | 2607441046 | Dokumentator |
 
 ## 📑 Referensi
